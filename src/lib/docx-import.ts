@@ -71,5 +71,38 @@ export async function docxToMarkdown(buffer: Buffer): Promise<string> {
   return blocks.join("\n\n");
 }
 
+/** 一段新內容的開頭：條號、項目符號、「第 N 條」、「一、」、立約人欄位。 */
+const BLOCK_START = /^(\d+\.\s|・|\(\d+\)|第\s*[一二三四五六七八九十百\d]+\s*條|[一二三四五六七八九十]+、|立約人$|甲方（.+）：|乙方（.+）：|(統一編號|地址|負責人|聯絡窗口)：|\|)/;
+/** 句子結尾，下一行一定是新的一段。 */
+const SENTENCE_END = /[。；：！？]$/;
+
+/**
+ * PDF 抽出的文字是「一行一行」的（照版面寬度斷行），句子會被切斷。
+ * 這裡把斷掉的行接回去，再把「第 N 條」轉成標題、「・」轉成清單。
+ */
+export function pdfPlainToMarkdown(plain: string): string {
+  const lines = plain.split("\n").map((l) => l.trim()).filter(Boolean);
+  const paras: string[] = [];
+  for (const line of lines) {
+    const prev = paras.at(-1);
+    // 上一行夠長（被版面斷行）、沒有句尾標點，這一行也不是新段落開頭 → 接回上一行
+    if (prev && prev.length >= 25 && !SENTENCE_END.test(prev) && !BLOCK_START.test(line)) {
+      paras[paras.length - 1] = prev + line;
+    } else {
+      paras.push(line);
+    }
+  }
+  return paras
+    .map((p, i) => {
+      if (i === 0 && p.length <= 40) return `# ${p}`;
+      if (/^第\s*[一二三四五六七八九十百\d]+\s*條/.test(p) && p.length <= 40) return `## ${p}`;
+      if (/^[一二三四五六七八九十]+、/.test(p) && p.length <= 30) return `## ${p}`;
+      if (p.startsWith("・")) return `- ${p.slice(1)}`;
+      if (/^\d+\.\s/.test(p)) return p;
+      return p.replace(/^([-*+#>])/, "\\$1");
+    })
+    .join("\n\n");
+}
+
 /** 純文字（.txt）每一行當成一段。 */
 export const plainToMarkdown = (plain: string) => plain.split("\n").join("\n\n");

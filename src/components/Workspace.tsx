@@ -21,7 +21,8 @@ function EditorHint() {
   return (
     <div className="editor-hint">
       <strong>怎麼開始：</strong>在右邊填寫合約條件，按「起草公平初稿」，AI 會先寫一份對雙方都公平的版本。
-      起草完成後，框選任何一段文字，按浮動工具列上的「加入對話」，就能請 AI 只修改那一段。
+      已經有合約的話，也可以用右邊的「上傳文件到編輯器」載入 Word 或 PDF。
+      起草或載入後，框選任何一段文字，按浮動工具列上的「加入對話」，就能請 AI 只修改那一段。
     </div>
   );
 }
@@ -57,6 +58,8 @@ export default function Workspace() {
   const [partyB, setPartyB] = useState("");
   const [terms, setTerms] = useState("");
   const [drafting, setDrafting] = useState(false);
+  const [importing, setImporting] = useState(false);
+  const [imported, setImported] = useState("");
 
   const [chip, setChip] = useState<SelectionChip | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -114,6 +117,34 @@ export default function Workspace() {
     } finally {
       editor.setReadonly(false);
       setDrafting(false);
+    }
+  }
+
+  /** 上傳文件到編輯器：例如對方回傳的 Word，載入後可以框選段落請 AI 修改。 */
+  async function importFile(input: HTMLInputElement) {
+    const editor = editorRef.current;
+    const file = input.files?.[0];
+    if (!editor || !file || importing) return;
+    if (editor.getMarkdown().trim() && !window.confirm(`編輯器裡的內容會被「${file.name}」取代。確定要載入嗎？`)) {
+      input.value = "";
+      return;
+    }
+    setImporting(true);
+    setError("");
+    setChip(null);
+    try {
+      const form = new FormData();
+      form.append("file", file);
+      const res = await fetch("/api/import", { method: "POST", body: form });
+      if (!res.ok) throw new Error(await res.text());
+      const { markdown } = (await res.json()) as { markdown: string };
+      editor.setMarkdown(markdown);
+      setImported(file.name);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      input.value = "";
+      setImporting(false);
     }
   }
 
@@ -263,6 +294,21 @@ export default function Workspace() {
           <button className="primary" onClick={draft} disabled={!ready || drafting || !contractType.trim()}>
             {drafting ? "AI 起草中…（會先查法條）" : "起草公平初稿"}
           </button>
+        </section>
+
+        <section className="panel">
+          <h2>上傳文件到編輯器</h2>
+          <p className="hint">已經有合約（例如對方回傳的 Word）？上傳後會載入左邊的編輯器，就能框選段落請 AI 修改，改完再按上面的「存成 vN」。PDF 裡的表格可能會亂掉，有 Word 檔請優先用 Word。</p>
+          <label htmlFor="import-file">選擇檔案（.docx、.pdf、.md、.txt）</label>
+          <input
+            id="import-file"
+            type="file"
+            accept=".docx,.pdf,.md,.txt"
+            disabled={!ready || importing || drafting}
+            onChange={(e) => importFile(e.currentTarget)}
+          />
+          {importing && <p className="hint">讀取中…</p>}
+          {!importing && imported && <p className="hint">已載入：{imported}</p>}
         </section>
 
         <section className="panel chat">

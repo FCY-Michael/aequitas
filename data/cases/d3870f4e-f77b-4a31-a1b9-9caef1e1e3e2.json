@@ -2,7 +2,7 @@
   "id": "d3870f4e-f77b-4a31-a1b9-9caef1e1e3e2",
   "title": "回簽驗證測試（青禾診所雲端維運合約）",
   "createdAt": "2026-11-24T15:19:44.976Z",
-  "updatedAt": "2026-11-27T00:57:49.796Z",
+  "updatedAt": "2026-11-27T11:00:12.827Z",
   "versions": [
     {
       "id": "934d5964-fd79-4bd1-b9af-1fea69504380",
@@ -1378,6 +1378,44 @@
           "label": "Aequitas 數位簽章",
           "status": "fail",
           "detail": "簽章記錄的內容摘要和檔案對不上，原版內容被動過。"
+        },
+        {
+          "key": "text",
+          "label": "內文逐字比對",
+          "status": "pass",
+          "detail": "顯示出來的內文和最終版一字不差。"
+        }
+      ],
+      "changes": []
+    },
+    {
+      "id": "92b8c74a-122f-41e1-9f77-a8257c2b835d",
+      "createdAt": "2026-11-27T11:00:12.827Z",
+      "fileName": "最終版_v5_青禾診所簽名回傳.pdf",
+      "finalVersionNumber": 5,
+      "finalFileHash": "4702e1d8742898f2a55993b9cafa8769981186cce02238ba4b4d6fb3d691b4a0",
+      "fileHash": "8b6e3ebb3c482dc97b4fa250a22870ddf3bca8bd8770b1e9ab9cfdc8d9b9db52",
+      "fileSize": 241526,
+      "verdict": "passed",
+      "summary": "原版完整、簽章有效、內文一字不差。對方只在檔案後面追加內容（例如數位簽名）。",
+      "checks": [
+        {
+          "key": "whole",
+          "label": "整份檔案指紋",
+          "status": "info",
+          "detail": "和最終版不同（對方簽名也會讓整份指紋改變，請看下面幾項）。"
+        },
+        {
+          "key": "prefix",
+          "label": "原版段落指紋",
+          "status": "pass",
+          "detail": "檔案前 222,455 位元組和最終版完全相同，對方只在後面追加了 19,071 位元組。"
+        },
+        {
+          "key": "signature",
+          "label": "Aequitas 數位簽章",
+          "status": "pass",
+          "detail": "Aequitas 的數位簽章完整有效，原版內容沒有被動過。"
         },
         {
           "key": "text",

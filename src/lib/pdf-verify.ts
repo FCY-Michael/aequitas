@@ -13,7 +13,7 @@ const sha256 = (data: Uint8Array) => createHash("sha256").update(data).digest("h
  * 浮水印和頁尾裡有案件編號和指紋，冒充檔會不一樣，但那由指紋和簽章檢查負責；
  * 這裡只比合約內容，修改清單才不會被浮水印淹沒。
  */
-async function pdfText(pdf: Uint8Array) {
+export async function pdfText(pdf: Uint8Array) {
   const { extractText } = await import("unpdf");
   const { text } = await extractText(pdf.slice(), { mergePages: true });
   return normalizePlain(
