@@ -52,14 +52,14 @@ export async function createCase(title: string): Promise<ContractCase> {
 }
 
 /**
- * ③ 定稿：把我方某一版做成簽好章的 PDF，存下兩種指紋。
+ * ③ 定稿：把某一版（我方或對方）做成簽好章的 PDF，存下兩種指紋。
  * 同一案件再定稿一次，會換成新的最終版。
  */
 export async function finalizeCase(id: string, versionId: string) {
   const c = await getCase(id);
   if (!c) return { error: "找不到這個案件。", status: 404 } as const;
   const version = c.versions.find((v) => v.id === versionId);
-  if (!version?.markdown || version.source !== "mine") return { error: "只能把我方的版本定稿。", status: 400 } as const;
+  if (!version?.markdown) return { error: "這個版本沒有可排版的內容，不能定稿。", status: 400 } as const;
 
   const contentHash = sha256(version.plain);
   const pdf = await buildSignedFinalPdf({ markdown: version.markdown, title: c.title, caseId: c.id, contentHash });

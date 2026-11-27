@@ -20,7 +20,7 @@ async function countPages(pdf: Uint8Array) {
 export async function getPreview(caseId: string, versionId: string): Promise<Preview | null> {
   const c = await getCase(caseId);
   const version = c?.versions.find((v) => v.id === versionId);
-  if (!c || !version?.markdown || version.source !== "mine") return null;
+  if (!c || !version?.markdown) return null;
 
   const signed = c.final?.versionId === versionId;
   const key = `${caseId}:${versionId}:${signed ? c.final!.fileHash : "draft"}`;

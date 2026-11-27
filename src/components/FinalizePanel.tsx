@@ -16,7 +16,8 @@ const fmt = (iso: string) => new Date(iso).toLocaleString("zh-TW", { hour12: fal
  * 左邊選版本和定稿按鈕、中間是 PDF 預覽（浮水印、頁碼、指紋都在上面）、右邊是保護資訊。
  */
 export default function FinalizePanel({ contractCase, onCaseChange }: Props) {
-  const mine = contractCase.versions.filter((v) => v.source === "mine");
+  // 我方、對方的版本都能定稿（雙方同意對方的版本也很常見）；只要有排版用的內容。
+  const mine = contractCase.versions.filter((v) => !!v.markdown);
   const final = contractCase.final;
 
   const [versionId, setVersionId] = useState("");
@@ -73,7 +74,7 @@ export default function FinalizePanel({ contractCase, onCaseChange }: Props) {
   if (mine.length === 0 || !selected) {
     return (
       <div className="compare-empty">
-        <h2>還沒有我方版本</h2>
+        <h2>還沒有可定稿的版本</h2>
         <p>先到「① 起草與協作」，把合約存成版本，才能定稿。</p>
       </div>
     );
@@ -86,10 +87,10 @@ export default function FinalizePanel({ contractCase, onCaseChange }: Props) {
     <div className="compare">
       <aside className="versions">
         <h2>{contractCase.title}</h2>
-        <p className="hint">選一個我方版本，先看定稿後的樣子，雙方都同意了再定稿。</p>
+        <p className="hint">選一個版本（我方或對方），先看定稿後的樣子，雙方都同意了再定稿。</p>
         <ol className="version-list">
           {mine.map((v) => (
-            <li key={v.id} className={`mine pickable${v.id === selected.id ? " picked" : ""}`}>
+            <li key={v.id} className={`${v.source === "mine" ? "mine" : "counterparty"} pickable${v.id === selected.id ? " picked" : ""}`}>
               <button
                 className="pick"
                 onClick={() => {
@@ -98,7 +99,7 @@ export default function FinalizePanel({ contractCase, onCaseChange }: Props) {
                   setError("");
                 }}
               >
-                <span className="badge">{final?.versionId === v.id ? "已定稿" : "我方"}</span>
+                <span className="badge">{final?.versionId === v.id ? "已定稿" : v.source === "mine" ? "我方" : "對方"}</span>
                 <span className="v-num">v{v.number}</span>
                 <span className="v-note">{v.note}</span>
                 <span className="v-meta">{fmt(v.createdAt)}</span>
