@@ -71,6 +71,14 @@ AI 公平合約起草平台（web demo）。
 預設用 `C:\Windows\Fonts\NotoSerifTC-VF.ttf`（思源宋體）。換電腦或上線時，在 `.env` 加 `AEQUITAS_PDF_FONT=字型檔路徑`。
 不要用標楷體 `kaiu.ttf`：它靠 TrueType 微調指令拼筆畫，很多 PDF 閱讀器顯示會亂掉。
 
+## 授權
+
+本專案採用 [PolyForm Noncommercial License 1.0.0](LICENSE.md)。
+
+- **非商業用途免費**：個人學習、研究、教學、比賽評審、非營利組織都可以免費使用、修改。
+- **商業用途需要另外購買授權**：公司或任何營利用途，請先透過 GitHub（https://github.com/FCY-Michael）聯繫作者。
+- PDF 字型 `fonts/NotoSerifTC-VF.ttf`（思源宋體）採用 SIL Open Font License，不受上面的限制。
+
 ## 規劃文件
 
 - 用例圖與情境：https://claude.ai/artifact/TXT7eYz2DA5qYc63LD3Awj
