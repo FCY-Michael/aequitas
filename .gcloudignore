@@ -1,0 +1,10 @@
+# 上傳到 Cloud Build 時不要帶的檔案（API key 不上傳，改在 Cloud Run 設定）
+.gcloudignore
+.git
+node_modules
+.next
+.env
+.env.local
+.claude
+test-run
+*.tsbuildinfo
