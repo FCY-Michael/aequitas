@@ -34,9 +34,26 @@ export function imbalance(v: AdvantageVerdict) {
   return { slight: 1, clear: 2, strong: 3 }[v.degree];
 }
 
-/** 所有有評估的版本裡，雙方優勢最平衡的那一版；一樣平衡時選比較新的。 */
+/**
+ * 所有有評估的版本裡，雙方優勢最平衡的那一版；一樣平衡時選比較新的。
+ * 比較基準 v1 也算候選：其他版本的評估都是「跟 v1 比偏多少」，所以 v1 本身偏差是 0。
+ * 只有跟 v1 比也是「雙方平衡」的新版本，才會取代 v1。
+ */
 export function mostBalanced(c: ContractCase) {
   let best: { versionId: string; number: number; note: string; v: VersionVerdict } | null = null;
+  const first = c.versions[0];
+  if (first && c.versions.some((ver) => verdictFor(c, ver.id))) {
+    best = {
+      versionId: first.id,
+      number: first.number,
+      note: first.note,
+      v: {
+        verdict: { favored: "balanced", headline: "比較基準", degree: "slight" },
+        text: "比較基準（其他版本都比它更偏向一方）",
+        detail: "其他版本的優勢評估都是跟這一版比較",
+      },
+    };
+  }
   for (const version of c.versions) {
     const v = verdictFor(c, version.id);
     if (!v) continue;

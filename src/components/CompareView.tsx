@@ -181,6 +181,8 @@ export default function CompareView({ contractCase, onCaseChange }: Props) {
                 {new Date(v.createdAt).toLocaleString("zh-TW", { hour12: false })}
                 {verdict ? (
                   <span className="v-verdict" title={verdict.detail}>{verdict.text}</span>
+                ) : v.id === versions[0]?.id ? (
+                  <span className="v-verdict none" title="其他版本的優勢評估都是跟這一版比較">比較基準</span>
                 ) : (
                   <span className="v-verdict none" title="在右側「法律建議」產生分析（以這一版當比對版）">尚未評估</span>
                 )}
