@@ -83,9 +83,9 @@ export default function CasePanel({ currentCase, onCaseChange, getMarkdown, defa
   return (
     <section className="panel">
       <h2>案件</h2>
-      <label htmlFor="case-select">選擇案件</label>
+      <label htmlFor="case-select">建立新案件，或選擇已有的案件</label>
       <select id="case-select" value={currentCase?.id ?? ""} onChange={(e) => choose(e.target.value)} disabled={busy}>
-        <option value="">（還沒選）</option>
+        <option value="">＋ 建立新案件</option>
         {cases.map((c) => (
           <option key={c.id} value={c.id}>
             {c.title}（{c.versionCount} 版）
@@ -95,7 +95,7 @@ export default function CasePanel({ currentCase, onCaseChange, getMarkdown, defa
 
       {!currentCase && (
         <>
-          <label htmlFor="case-title">或建立新案件</label>
+          <label htmlFor="case-title">新案件名稱（不填就用下方起草的甲乙方與合約類型）</label>
           <input id="case-title" placeholder={defaultTitle} value={title} onChange={(e) => setTitle(e.target.value)} />
           <button className="secondary" onClick={create} disabled={busy}>建立案件</button>
         </>
